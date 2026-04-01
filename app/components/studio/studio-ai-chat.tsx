@@ -15,11 +15,11 @@ function MessageBubble({ message }: { message: StudioChatMessage }) {
     <div className={`${styles.bubble} ${isUser ? styles.userBubble : styles.aiBubble}`}>
       {!isUser && (
         <div className={styles.aiAvatar}>
-          <Bot size={12} />
+          <Bot size={13} />
         </div>
       )}
       <div className={`${styles.bubbleContent} ${isUser ? styles.userContent : styles.aiContent}`}>
-        {message.content.split("\n").map((line, i) => (
+        {message.content.split("\n").map((line, i, arr) => (
           <span key={i}>
             {line.startsWith("• ") || line.startsWith("- ") ? (
               <span className={styles.bulletLine}>{line}</span>
@@ -30,7 +30,7 @@ function MessageBubble({ message }: { message: StudioChatMessage }) {
             ) : (
               line
             )}
-            {i < message.content.split("\n").length - 1 && <br />}
+            {i < arr.length - 1 && <br />}
           </span>
         ))}
       </div>
@@ -55,12 +55,15 @@ export function StudioAiChat({ messages, isTyping, onSend }: StudioAiChatProps) 
     if (textareaRef.current) textareaRef.current.style.height = "auto";
   }, [draft, onSend]);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === "Enter" && !e.shiftKey) {
-      e.preventDefault();
-      handleSend();
-    }
-  }, [handleSend]);
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    },
+    [handleSend]
+  );
 
   const handleInput = useCallback((e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setDraft(e.target.value);
@@ -70,26 +73,33 @@ export function StudioAiChat({ messages, isTyping, onSend }: StudioAiChatProps) 
 
   return (
     <div className={styles.root}>
+      {/* Header */}
       <div className={styles.header}>
         <div className={styles.headerIcon}>
-          <Bot size={14} />
+          <Bot size={15} />
         </div>
-        <div>
+        <div className={styles.headerMeta}>
           <div className={styles.headerTitle}>AI Assistant</div>
+          <div className={styles.headerSub}>Ask anything about this step</div>
         </div>
-        <button className={styles.closeHint}>×</button>
+        <div className={styles.statusDot} title="Online" />
       </div>
 
+      {/* Messages */}
       <div className={styles.messages}>
         {messages.map((msg) => (
           <MessageBubble key={msg.id} message={msg} />
         ))}
         {isTyping && (
           <div className={`${styles.bubble} ${styles.aiBubble}`}>
-            <div className={styles.aiAvatar}><Bot size={12} /></div>
+            <div className={styles.aiAvatar}>
+              <Bot size={13} />
+            </div>
             <div className={`${styles.bubbleContent} ${styles.aiContent}`}>
               <span className={styles.typingDots}>
-                <span /><span /><span />
+                <span />
+                <span />
+                <span />
               </span>
             </div>
           </div>
@@ -97,24 +107,27 @@ export function StudioAiChat({ messages, isTyping, onSend }: StudioAiChatProps) 
         <div ref={bottomRef} />
       </div>
 
+      {/* Input */}
       <div className={styles.inputArea}>
-        <textarea
-          ref={textareaRef}
-          className={styles.textarea}
-          value={draft}
-          onChange={handleInput}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask the AI..."
-          rows={1}
-        />
-        <button
-          className={styles.sendBtn}
-          onClick={handleSend}
-          disabled={!draft.trim()}
-          aria-label="Send"
-        >
-          <Send size={14} />
-        </button>
+        <div className={styles.inputWrap}>
+          <textarea
+            ref={textareaRef}
+            className={styles.textarea}
+            value={draft}
+            onChange={handleInput}
+            onKeyDown={handleKeyDown}
+            placeholder="Ask the AI assistant… (Enter to send)"
+            rows={1}
+          />
+          <button
+            className={styles.sendBtn}
+            onClick={handleSend}
+            disabled={!draft.trim()}
+            aria-label="Send message"
+          >
+            <Send size={13} />
+          </button>
+        </div>
       </div>
     </div>
   );

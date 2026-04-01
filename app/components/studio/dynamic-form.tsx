@@ -15,44 +15,83 @@ interface DynamicFormProps {
   totalStages: number;
 }
 
-function FormFieldInput({ field, value, onChange }: {
+function FormFieldInput({
+  field,
+  value,
+  onChange,
+}: {
   field: FormField;
   value: string;
   onChange: (value: string) => void;
 }) {
+  const id = `field-${field.id}`;
+
   if (field.type === "textarea") {
     return (
-      <textarea
-        className={styles.textarea}
+      <div className={styles.fieldFull}>
+        <div className={styles.fieldGroup}>
+          <label htmlFor={id} className={styles.label}>
+            {field.label}
+            {field.required && <span className={styles.required}>*</span>}
+          </label>
+          <textarea
+            id={id}
+            name={field.id}
+            className={styles.textarea}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={field.placeholder}
+            rows={3}
+          />
+          {field.helperText && <p className={styles.helperText}>{field.helperText}</p>}
+        </div>
+      </div>
+    );
+  }
+
+  if (field.type === "select" && field.options) {
+    return (
+      <div className={styles.fieldGroup}>
+        <label htmlFor={id} className={styles.label}>
+          {field.label}
+          {field.required && <span className={styles.required}>*</span>}
+        </label>
+        <select
+          id={id}
+          name={field.id}
+          className={styles.select}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+        >
+          <option value="">Select…</option>
+          {field.options.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        {field.helperText && <p className={styles.helperText}>{field.helperText}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className={styles.fieldGroup}>
+      <label htmlFor={id} className={styles.label}>
+        {field.label}
+        {field.required && <span className={styles.required}>*</span>}
+      </label>
+      <input
+        id={id}
+        name={field.id}
+        type={field.type}
+        className={styles.input}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={field.placeholder}
-        rows={3}
       />
-    );
-  }
-  if (field.type === "select" && field.options) {
-    return (
-      <select
-        className={styles.select}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      >
-        <option value="">Select...</option>
-        {field.options.map((opt) => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
-      </select>
-    );
-  }
-  return (
-    <input
-      type={field.type}
-      className={styles.input}
-      value={value}
-      onChange={(e) => onChange(e.target.value)}
-      placeholder={field.placeholder}
-    />
+      {field.helperText && <p className={styles.helperText}>{field.helperText}</p>}
+    </div>
   );
 }
 
@@ -69,16 +108,16 @@ export function DynamicForm({
 }: DynamicFormProps) {
   return (
     <div className={styles.root}>
+      {/* Header */}
       <div className={styles.formHeader}>
-        <div className={styles.stageIndicator}>
-          Stage {activeIndex + 1} of {totalStages}
-        </div>
+        <div className={styles.stageIndicator}>Step {activeIndex + 1} of {totalStages}</div>
         <h2 className={styles.stageTitle}>
-          <span className={styles.stageBadge}>{stage.icon}</span>
+          <span className={styles.stageBadge}>{activeIndex + 1}</span>
           {stage.label}
         </h2>
       </div>
 
+      {/* Scrollable sections */}
       <div className={styles.sections}>
         {stage.sections.map((section) => {
           const isExpanded = expandedSections.has(section.id);
@@ -87,28 +126,21 @@ export function DynamicForm({
               <button
                 className={styles.sectionToggle}
                 onClick={() => onToggleSection(section.id)}
+                aria-expanded={isExpanded}
               >
                 <span className={styles.sectionTitle}>{section.title}</span>
-                {isExpanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
+                {isExpanded ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
               </button>
 
               {isExpanded && (
                 <div className={styles.sectionBody}>
                   {section.fields.map((field) => (
-                    <div key={field.id} className={styles.fieldGroup}>
-                      <label className={styles.label}>
-                        {field.label}
-                        {field.required && <span className={styles.required}>*</span>}
-                      </label>
-                      <FormFieldInput
-                        field={field}
-                        value={formData[field.id] ?? ""}
-                        onChange={(val) => onFieldChange(field.id, val)}
-                      />
-                      {field.helperText && (
-                        <p className={styles.helperText}>{field.helperText}</p>
-                      )}
-                    </div>
+                    <FormFieldInput
+                      key={field.id}
+                      field={field}
+                      value={formData[field.id] ?? ""}
+                      onChange={(val) => onFieldChange(field.id, val)}
+                    />
                   ))}
                 </div>
               )}
@@ -117,21 +149,27 @@ export function DynamicForm({
         })}
       </div>
 
+      {/* Footer */}
       <div className={styles.footer}>
-        <button
-          className={styles.btnSecondary}
-          onClick={onBack}
-          disabled={activeIndex === 0}
-        >
-          Back
-        </button>
-        <button
-          className={styles.btnPrimary}
-          onClick={onNext}
-          disabled={activeIndex === totalStages - 1}
-        >
-          Next
-        </button>
+        <span className={styles.footerProgress}>
+          {activeIndex + 1} / {totalStages} steps
+        </span>
+        <div className={styles.footerBtns}>
+          <button
+            className={styles.btnSecondary}
+            onClick={onBack}
+            disabled={activeIndex === 0}
+          >
+            Back
+          </button>
+          <button
+            className={styles.btnPrimary}
+            onClick={onNext}
+            disabled={activeIndex === totalStages - 1}
+          >
+            Next Step
+          </button>
+        </div>
       </div>
     </div>
   );

@@ -5,25 +5,30 @@
   background: var(--color-bg);
 }
 
-/* Left Panel: 40% */
-.leftPanel {
-  width: 40%;
-  min-width: 400px;
-  display: flex;
-  border-right: 1px solid var(--color-border);
-  overflow: hidden;
+/* ── Workflow Sidebar: 25% ── */
+.sidebarPanel {
+  width: 25%;
+  min-width: 200px;
+  max-width: 300px;
   flex-shrink: 0;
-}
-
-.formArea {
-  flex: 1;
-  overflow: hidden;
+  border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
-/* Right Panel: 60% */
-.rightPanel {
+/* ── Form Panel: 35% ── */
+.formPanel {
+  flex: 0 0 35%;
+  min-width: 0;
+  border-right: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── AI Chat Panel: 40% ── */
+.chatPanel {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -31,21 +36,27 @@
   overflow: hidden;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .root {
     flex-direction: column;
   }
 
-  .leftPanel {
+  .sidebarPanel {
     width: 100%;
+    max-width: 100%;
     min-width: 0;
-    height: 55%;
+    height: 220px;
     border-right: none;
     border-bottom: 1px solid var(--color-border);
-    flex-shrink: 0;
   }
 
-  .rightPanel {
-    height: 45%;
+  .formPanel {
+    flex: 0 0 50%;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .chatPanel {
+    flex: 1;
   }
 }

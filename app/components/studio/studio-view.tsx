@@ -23,30 +23,32 @@ export function StudioView() {
 
   return (
     <div className={styles.root}>
-      {/* Left Panel */}
-      <div className={styles.leftPanel}>
+      {/* Workflow Sidebar — 25% */}
+      <div className={styles.sidebarPanel}>
         <StagesSidebar
           activeIndex={activeStageIndex}
           completedIds={completedStages}
           onSelect={goToStage}
         />
-        <div className={styles.formArea}>
-          <DynamicForm
-            stage={STUDIO_STAGES[activeStageIndex]}
-            formData={formData}
-            expandedSections={expandedSections}
-            onFieldChange={updateField}
-            onToggleSection={toggleSection}
-            onNext={goNext}
-            onBack={goBack}
-            activeIndex={activeStageIndex}
-            totalStages={STUDIO_STAGES.length}
-          />
-        </div>
       </div>
 
-      {/* Right Panel */}
-      <div className={styles.rightPanel}>
+      {/* Form Panel — 35% */}
+      <div className={styles.formPanel}>
+        <DynamicForm
+          stage={STUDIO_STAGES[activeStageIndex]}
+          formData={formData}
+          expandedSections={expandedSections}
+          onFieldChange={updateField}
+          onToggleSection={toggleSection}
+          onNext={goNext}
+          onBack={goBack}
+          activeIndex={activeStageIndex}
+          totalStages={STUDIO_STAGES.length}
+        />
+      </div>
+
+      {/* AI Chat Panel — 40% */}
+      <div className={styles.chatPanel}>
         <StudioAiChat
           messages={messages}
           isTyping={isTyping}
