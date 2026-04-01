@@ -50,7 +50,6 @@ export function useStudioState() {
   }, []);
 
   const goNext = useCallback(() => {
-    setActiveStageIndex((prev) => Math.min(prev + 1, STUDIO_STAGES.length - 1));
     setActiveStageIndex((prev) => {
       const next = Math.min(prev + 1, STUDIO_STAGES.length - 1);
       const stage = STUDIO_STAGES[next];
