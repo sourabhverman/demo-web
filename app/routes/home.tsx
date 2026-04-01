@@ -15,10 +15,6 @@ export default function Home() {
     ideas,
     generateIdeas,
     isGeneratingIdeas,
-    studioState,
-    runStudio,
-    updateStudioState,
-    isRunningStudio,
   } = usePwbState();
 
   return (
@@ -37,14 +33,7 @@ export default function Home() {
           {activeView === "ideas" && (
             <IdeasView ideas={ideas} onGenerate={generateIdeas} isGenerating={isGeneratingIdeas} />
           )}
-          {activeView === "studio" && (
-            <StudioView
-              state={studioState}
-              onUpdate={updateStudioState}
-              onRun={runStudio}
-              isRunning={isRunningStudio}
-            />
-          )}
+          {activeView === "studio" && <StudioView />}
         </div>
       </main>
     </div>

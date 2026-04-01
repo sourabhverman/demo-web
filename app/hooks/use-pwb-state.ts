@@ -16,14 +16,6 @@ export interface IdeaEntry {
   createdAt: Date;
 }
 
-export interface StudioState {
-  prompt: string;
-  model: string;
-  temperature: number;
-  maxTokens: number;
-  output: string;
-}
-
 const DISCOVERY_RESPONSES = [
   "That's a fascinating question! Based on current trends and data, I'd suggest exploring that angle further with user research and iterative prototyping.",
   "Great insight! Let me help you break that down — the key factors to consider are user intent, context, and the feedback loop you're building around the experience.",
@@ -42,21 +34,6 @@ const IDEA_SUGGESTIONS: Record<string, string[]> = {
   ],
 };
 
-const STUDIO_OUTPUT = `{
-  "model": "pwb-engine-v2",
-  "status": "completed",
-  "tokens_used": 847,
-  "result": {
-    "summary": "Analysis complete. The prompt demonstrates clear intent with moderate complexity.",
-    "confidence": 0.94,
-    "suggestions": [
-      "Consider adding explicit constraints to improve output precision",
-      "The temperature setting is optimal for creative tasks",
-      "Output quality: High — ready for production use"
-    ]
-  }
-}`;
-
 export function usePwbState() {
   const [activeView, setActiveView] = useState<View>("discovery");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([
@@ -68,16 +45,8 @@ export function usePwbState() {
     },
   ]);
   const [ideas, setIdeas] = useState<IdeaEntry[]>([]);
-  const [studioState, setStudioState] = useState<StudioState>({
-    prompt: "Generate a comprehensive product roadmap for a B2B SaaS analytics platform targeting enterprise clients.",
-    model: "pwb-pro",
-    temperature: 0.7,
-    maxTokens: 2048,
-    output: "",
-  });
   const [isTyping, setIsTyping] = useState(false);
   const [isGeneratingIdeas, setIsGeneratingIdeas] = useState(false);
-  const [isRunningStudio, setIsRunningStudio] = useState(false);
 
   const sendMessage = useCallback((content: string) => {
     const userMessage: ChatMessage = {
@@ -116,19 +85,6 @@ export function usePwbState() {
     }, 1500);
   }, []);
 
-  const runStudio = useCallback(() => {
-    setIsRunningStudio(true);
-    setStudioState((prev) => ({ ...prev, output: "" }));
-    setTimeout(() => {
-      setStudioState((prev) => ({ ...prev, output: STUDIO_OUTPUT }));
-      setIsRunningStudio(false);
-    }, 2000);
-  }, []);
-
-  const updateStudioState = useCallback((updates: Partial<StudioState>) => {
-    setStudioState((prev) => ({ ...prev, ...updates }));
-  }, []);
-
   return {
     activeView,
     setActiveView,
@@ -138,9 +94,5 @@ export function usePwbState() {
     ideas,
     generateIdeas,
     isGeneratingIdeas,
-    studioState,
-    runStudio,
-    updateStudioState,
-    isRunningStudio,
-  };
+    };
 }
